@@ -4,9 +4,12 @@ requires = [ "setuptools>=61" ]
 
 [project]
 name = "a3redis"
-description = ""
+description = """\
+  A lightweight convention layer over redis-py: config-driven client management for standalone, sentinel and cluster \
+  Redis deployments, plus object-style data structures.\
+  """
 readme = "README.md"
-keywords = []
+keywords = [ "cluster", "redis", "redis-client", "redis-py", "sentinel" ]
 license = "MIT"
 authors = [ { name = "three-kinds", email = "3179158552@qq.com" } ]
 requires-python = ">=3.11"
@@ -43,11 +46,13 @@ dynamic.version = { attr = "a3redis.__version__" }
 
 [tool.mypy]
 packages = [ "a3redis", "tests" ]
-disable_error_code = []
+warn_unused_ignores = true
 
 [tool.coverage]
 run.source = [ "a3redis" ]
-run.parallel = false
+run.branch = true
+report.fail_under = 100
+report.show_missing = true
 
 [tool.poe]
 executor.type = "uv"
@@ -55,39 +60,32 @@ tasks.format.sequence = [ { cmd = "ruff format" }, { cmd = "pyproject-fmt pyproj
 tasks.format.help = "Format code with ruff, format pyproject.toml"
 tasks.lint.sequence = [ { cmd = "ruff check --fix" }, { cmd = "mypy" }, { cmd = "pyright a3redis tests" } ]
 tasks.lint.help = "Run ruff, mypy and pyright checks"
+tasks.test.cmd = "python -m unittest"
+tasks.test.help = "Run unit tests in the current environment"
+tasks.test-python.cmd = "uv run --isolated --python $python --no-group dev python -m unittest"
+tasks.test-python.executor = "simple"
+tasks.test-python.args = [
+  { name = "python", positional = true, default = "3.13", help = "Python version to run tests with" },
+]
+tasks.test-python.help = "Run unit tests on the given Python version in an isolated environment"
+tasks.test-all.sequence = [
+  "test-python 3.11",
+  "test-python 3.12",
+  "test-python 3.13",
+  "test-python 3.14",
+  "test-python 3.15",
+]
+tasks.test-all.help = "Run unit tests across all supported Python versions"
 tasks.coverage.sequence = [
   "format",
   "lint",
   { cmd = "coverage erase" },
-  { cmd = "coverage run --branch -m unittest discover" },
+  { cmd = "coverage run -m unittest discover" },
   { cmd = "coverage html" },
 ]
 tasks.coverage.help = "Format, lint, run tests with coverage, and generate the HTML report"
 tasks.coverage-open.cmd = "python -m webbrowser ./htmlcov/index.html"
 tasks.coverage-open.help = "Open the HTML coverage report in a browser"
-tasks.test-py311.cmd = "python -m unittest"
-tasks.test-py311.executor = { isolated = true, python = "3.11", no-group = "dev" }
-tasks.test-py311.help = "Run unit tests on Python 3.11"
-tasks.test-py312.cmd = "python -m unittest"
-tasks.test-py312.executor = { isolated = true, python = "3.12", no-group = "dev" }
-tasks.test-py312.help = "Run unit tests on Python 3.12"
-tasks.test-py313.cmd = "python -m unittest"
-tasks.test-py313.executor = { isolated = true, python = "3.13", no-group = "dev" }
-tasks.test-py313.help = "Run unit tests on Python 3.13"
-tasks.test-py314.cmd = "python -m unittest"
-tasks.test-py314.executor = { isolated = true, python = "3.14", no-group = "dev" }
-tasks.test-py314.help = "Run unit tests on Python 3.14"
-tasks.test-py315.cmd = "python -m unittest"
-tasks.test-py315.executor = { isolated = true, python = "3.15", no-group = "dev" }
-tasks.test-py315.help = "Run unit tests on Python 3.15"
-tasks.test-all.sequence = [
-  "test-py311",
-  "test-py312",
-  "test-py313",
-  "test-py314",
-  "test-py315",
-]
-tasks.test-all.help = "Run unit tests across all supported Python versions"
 tasks.clean.script = "poethepoet.scripts:rm('build', 'dist', '.egg', '*.egg-info', dry_run=_dry_run)"
 tasks.clean.help = "Remove build artifacts"
 tasks.build.deps = [ "clean" ]

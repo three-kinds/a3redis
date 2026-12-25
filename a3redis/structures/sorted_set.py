@@ -54,13 +54,13 @@ class SortedSet(BaseStructure):
         # 0代表一直等，这个只能同时等一个
         values = self.rdb.bzpopmax(self.main_key, timeout)
         if values is not None:
-            return [(values[1], values[2])]  # type: ignore
+            return [(values[1], values[2])]
         return None
 
     def block_pop_min(self, timeout: int = 0) -> list | None:
         values = self.rdb.bzpopmax(self.main_key, timeout)
         if values is not None:
-            return [(values[1], values[2])]  # type: ignore
+            return [(values[1], values[2])]
         return None
 
     def get_count_between_scores(self, min_score, max_score) -> int:
