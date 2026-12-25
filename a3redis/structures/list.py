@@ -1,5 +1,4 @@
-# -*- coding: utf-8 -*-
-from typing import Union
+from typing import cast
 
 from .base_structure import BaseStructure
 
@@ -12,9 +11,9 @@ class List(BaseStructure):
         return self.rdb.lrange(self.main_key, 0, -1)
 
     def get_member_by_index(self, index: int) -> str:
-        return self.rdb.lindex(self.main_key, index)
+        return cast(str, self.rdb.lindex(self.main_key, index))
 
-    def right_push(self, data: Union[str, list], need_exists: bool = False) -> int:
+    def right_push(self, data: str | list, need_exists: bool = False) -> int:
         if need_exists:
             func = self.rdb.rpushx
         else:
@@ -25,7 +24,7 @@ class List(BaseStructure):
         else:
             return func(self.main_key, data)
 
-    def left_push(self, data: Union[str, list], need_exists: bool = False) -> int:
+    def left_push(self, data: str | list, need_exists: bool = False) -> int:
         if need_exists:
             func = self.rdb.lpushx
         else:
@@ -37,10 +36,10 @@ class List(BaseStructure):
             return func(self.main_key, data)
 
     def right_pop(self) -> str:
-        return self.rdb.rpop(self.main_key)
+        return cast(str, self.rdb.rpop(self.main_key))
 
     def left_pop(self) -> str:
-        return self.rdb.lpop(self.main_key)
+        return cast(str, self.rdb.lpop(self.main_key))
 
     def block_left_pop(self, timeout_seconds: int = 0) -> str | None:
         result = self.rdb.blpop(
@@ -50,7 +49,7 @@ class List(BaseStructure):
             timeout_seconds,
         )
         if isinstance(result, tuple) and len(result) == 2:
-            return result[1]
+            return cast(str, result[1])
         return None
 
     def block_right_pop(self, timeout_seconds: int = 0) -> str | None:
@@ -61,14 +60,19 @@ class List(BaseStructure):
             timeout_seconds,
         )
         if isinstance(result, tuple) and len(result) == 2:
-            return result[1]
+            return cast(str, result[1])
         return None
 
     def remove_member(self, member: str, count: int = 0) -> int:
         return self.rdb.lrem(self.main_key, count, member)
 
     def right_pop_left_push(self, another_list_main_key: str) -> str:
-        return self.rdb.rpoplpush(self.main_key, another_list_main_key)
+        return cast(str, self.rdb.rpoplpush(self.main_key, another_list_main_key))
 
-    def block_right_pop_left_push(self, another_list_main_key: str, timeout_seconds: int = 0) -> str:
-        return self.rdb.brpoplpush(self.main_key, another_list_main_key, timeout_seconds)
+    def block_right_pop_left_push(
+        self, another_list_main_key: str, timeout_seconds: int = 0
+    ) -> str:
+        return cast(
+            str,
+            self.rdb.brpoplpush(self.main_key, another_list_main_key, timeout_seconds),
+        )

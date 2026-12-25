@@ -1,8 +1,7 @@
-# -*- coding: utf-8 -*-
-from typing import Dict, Union, Optional
 from dataclasses import dataclass, field
-from redis import Redis, ConnectionPool, Sentinel, RedisCluster, RedisError
+from typing import ClassVar
 
+from redis import ConnectionPool, Redis, RedisCluster, RedisError, Sentinel
 
 DEFAULT_NAME = "default"
 
@@ -16,21 +15,21 @@ class RedisMode:
 @dataclass
 class Conf:
     mode: str
-    init: Optional[dict] = field(default_factory=lambda: dict())
-    runtime: Optional[dict] = field(default_factory=lambda: dict())
+    init: dict | None = field(default_factory=dict)
+    runtime: dict | None = field(default_factory=dict)
 
 
-class RedisClientFactory(object):
-    _name2conf: Dict[str, Conf] = dict()
+class RedisClientFactory:
+    _name2conf: ClassVar[dict[str, Conf]] = {}
 
-    _name2redis: Dict[str, Redis] = dict()
-    _name2sentinel: Dict[str, Sentinel] = dict()
-    _name2master_redis: Dict[str, Redis] = dict()
-    _name2slave_redis: Dict[str, Redis] = dict()
-    _name2cluster: Dict[str, RedisCluster] = dict()
+    _name2redis: ClassVar[dict[str, Redis]] = {}
+    _name2sentinel: ClassVar[dict[str, Sentinel]] = {}
+    _name2master_redis: ClassVar[dict[str, Redis]] = {}
+    _name2slave_redis: ClassVar[dict[str, Redis]] = {}
+    _name2cluster: ClassVar[dict[str, RedisCluster]] = {}
 
     @classmethod
-    def is_valid_rdb(cls, rdb: Redis) -> bool:
+    def is_valid_rdb(cls, rdb: Redis | RedisCluster) -> bool:
         try:
             rdb.ping()
             return True
@@ -70,10 +69,15 @@ class RedisClientFactory(object):
     # 初始化3：没有指定任何参数，就使用默认配置redis://127.0.0.1:6379/0
     @classmethod
     def _init_default_rdb(cls):
-        cls.init_one_redis_client(DEFAULT_NAME, Conf(mode=RedisMode.Standalone, init={"decode_responses": True}))
+        cls.init_one_redis_client(
+            DEFAULT_NAME,
+            Conf(mode=RedisMode.Standalone, init={"decode_responses": True}),
+        )
 
     @classmethod
-    def get_rdb(cls, name: str | None = None, readonly: bool = False) -> Union[Redis, RedisCluster]:
+    def get_rdb(
+        cls, name: str | None = None, readonly: bool = False
+    ) -> Redis | RedisCluster:
         if name is None:
             name = DEFAULT_NAME
 
@@ -85,7 +89,11 @@ class RedisClientFactory(object):
             else:
                 raise AssertionError(f"Invalid redis client [{name}]")
 
-        assert conf.mode in [RedisMode.Standalone, RedisMode.Sentinel, RedisMode.Cluster]
+        assert conf.mode in [
+            RedisMode.Standalone,
+            RedisMode.Sentinel,
+            RedisMode.Cluster,
+        ]
         if conf.mode == RedisMode.Standalone:
             return cls._name2redis[name]
         elif conf.mode == RedisMode.Sentinel:

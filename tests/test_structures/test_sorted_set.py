@@ -1,5 +1,5 @@
-# -*- coding: utf-8 -*-
 from a3redis.structures import SortedSet
+
 from ..base_redis_test_case import BaseRedisTestCase
 
 
@@ -50,16 +50,25 @@ class SortedSetTestCase(BaseRedisTestCase):
             ss.add(str(i), i)
 
         self.assertEqual(ss.get_member_list(1, 2), ["1", "2"])
-        self.assertEqual(ss.get_member_list(1, 2, with_scores=True), [("1", 1.0), ("2", 2.0)])
-        self.assertEqual(ss.get_member_list(1, 2, with_scores=True, score_cast_func=int), [("1", 1), ("2", 2)])
+        self.assertEqual(
+            ss.get_member_list(1, 2, with_scores=True), [("1", 1.0), ("2", 2.0)]
+        )
+        self.assertEqual(
+            ss.get_member_list(1, 2, with_scores=True, score_cast_func=int),
+            [("1", 1), ("2", 2)],
+        )
         self.assertEqual(ss.get_member_list(1, 2, desc=True), ["3", "2"])
         # get_member_list_between_scores
         self.assertEqual(ss.get_member_list_between_scores(1, 2), ["1", "2"])
-        self.assertEqual(ss.get_member_list_between_scores(1, 2, offset=0, count=1), ["1"])
+        self.assertEqual(
+            ss.get_member_list_between_scores(1, 2, offset=0, count=1), ["1"]
+        )
         self.assertEqual(ss.get_member_list_between_scores(1, 2, desc=True), ["2", "1"])
         # get_member_list_between_members
         self.assertEqual(ss.get_member_list_between_members("[1", "[2"), ["1", "2"])
-        self.assertEqual(ss.get_member_list_between_members("[1", "[2", desc=True), ["2", "1"])
+        self.assertEqual(
+            ss.get_member_list_between_members("[1", "[2", desc=True), ["2", "1"]
+        )
 
     def test__get_rank__success(self):
         ss = SortedSet(main_key="test_sorted_set", rdb=self.rdb)
@@ -80,6 +89,7 @@ class SortedSetTestCase(BaseRedisTestCase):
 
         self.assertEqual(ss.block_pop_max(), [("1", 1.0)])
         self.assertEqual(ss.block_pop_min(1), None)
+        self.assertEqual(ss.block_pop_max(1), None)
         ss.add("1", 1)
         self.assertEqual(ss.block_pop_min(1), [("1", 1.0)])
 

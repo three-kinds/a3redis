@@ -1,6 +1,6 @@
-# -*- coding: utf-8 -*-
 import random
 from unittest import TestCase
+
 from a3redis.bases import RedisClientFactory, RedisMode
 from a3redis.structures import Hash, List
 from tests.base_redis_test_case import ALL_CONF

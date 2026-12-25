@@ -1,11 +1,10 @@
-# -*- coding: utf-8 -*-
-from typing import Union
+from typing import cast
 
 from .base_structure import BaseStructure
 
 
 class Set(BaseStructure):
-    def add_member(self, member: Union[str, list]) -> int:
+    def add_member(self, member: str | list) -> int:
         # 返回成功add的个数
         if isinstance(member, list):
             return self.rdb.sadd(self.main_key, *member)
@@ -13,9 +12,9 @@ class Set(BaseStructure):
             return self.rdb.sadd(self.main_key, member)
 
     def pop(self) -> str:
-        return self.rdb.spop(self.main_key)
+        return cast(str, self.rdb.spop(self.main_key))
 
-    def remove_member(self, member: Union[str, list]) -> int:
+    def remove_member(self, member: str | list) -> int:
         # 返回删除的个数
         if isinstance(member, list):
             return self.rdb.srem(self.main_key, *member)
@@ -29,7 +28,7 @@ class Set(BaseStructure):
         return self.rdb.smembers(self.main_key)
 
     def is_member(self, member: str) -> bool:
-        return self.rdb.sismember(self.main_key, member)
+        return bool(self.rdb.sismember(self.main_key, member))
 
     def move_to(self, another_set_main_key: str, member: str) -> bool:
         return self.rdb.smove(self.main_key, another_set_main_key, member)

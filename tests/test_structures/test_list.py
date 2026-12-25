@@ -1,5 +1,5 @@
-# -*- coding: utf-8 -*-
 from a3redis.structures import List
+
 from ..base_redis_test_case import BaseRedisTestCase
 
 
@@ -48,6 +48,7 @@ class ListTestCase(BaseRedisTestCase):
         self.assertEqual(a_list.block_right_pop_left_push(b_list.main_key), "a")
 
         self.assertEqual(a_list.block_right_pop(1), None)
+        self.assertEqual(a_list.block_left_pop(1), None)
 
     def test__remove_member__success(self):
         a_list = List(main_key="a_rm_list", rdb=self.rdb)

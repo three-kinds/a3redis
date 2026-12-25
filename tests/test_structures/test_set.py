@@ -1,5 +1,5 @@
-# -*- coding: utf-8 -*-
 from a3redis.structures import Set
+
 from ..base_redis_test_case import BaseRedisTestCase
 
 

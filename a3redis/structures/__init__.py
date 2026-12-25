@@ -1,9 +1,8 @@
-# -*- coding: utf-8 -*-
-from .string import String
-from .list import List
 from .hash import Hash
+from .hyper_log_log import HyperLogLog
+from .list import List
 from .set import Set
 from .sorted_set import SortedSet
-from .hyper_log_log import HyperLogLog
+from .string import String
 
-__all__ = ["String", "List", "Hash", "Set", "SortedSet", "HyperLogLog"]
+__all__ = ["Hash", "HyperLogLog", "List", "Set", "SortedSet", "String"]

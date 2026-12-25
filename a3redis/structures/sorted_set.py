@@ -1,6 +1,6 @@
-# -*- coding: utf-8 -*-
-from typing import Callable, Union
+from collections.abc import Callable
 from numbers import Number
+from typing import cast
 
 from .base_structure import BaseStructure
 
@@ -10,14 +10,20 @@ class SortedSet(BaseStructure):
     def add(
         self,
         key: str,
-        score: Union[Number, str],
+        score: float | str,
         only_add: bool = False,
         only_update: bool = False,
         change_return: bool = False,
     ) -> int:
         return self.add_list({key: score}, only_add, only_update, change_return)
 
-    def add_list(self, mapping: dict, only_add: bool = False, only_update: bool = False, change_return: bool = False):
+    def add_list(
+        self,
+        mapping: dict,
+        only_add: bool = False,
+        only_update: bool = False,
+        change_return: bool = False,
+    ) -> int:
         """
         Args:
             mapping: key, store的列表
@@ -28,7 +34,12 @@ class SortedSet(BaseStructure):
             见 change_return
 
         """
-        return self.rdb.zadd(self.main_key, mapping, nx=only_add, xx=only_update, ch=change_return)
+        return cast(
+            int,
+            self.rdb.zadd(
+                self.main_key, mapping, nx=only_add, xx=only_update, ch=change_return
+            ),
+        )
 
     def get_length(self) -> int:
         return self.rdb.zcard(self.main_key)
@@ -43,13 +54,13 @@ class SortedSet(BaseStructure):
         # 0代表一直等，这个只能同时等一个
         values = self.rdb.bzpopmax(self.main_key, timeout)
         if values is not None:
-            return [(values[1], values[2])]  # type: ignore
+            return [(values[1], values[2])]
         return None
 
     def block_pop_min(self, timeout: int = 0) -> list | None:
         values = self.rdb.bzpopmax(self.main_key, timeout)
         if values is not None:
-            return [(values[1], values[2])]  # type: ignore
+            return [(values[1], values[2])]
         return None
 
     def get_count_between_scores(self, min_score, max_score) -> int:
@@ -66,7 +77,7 @@ class SortedSet(BaseStructure):
 
     def increase_member(self, key: str, amount: float = 1) -> float:
         # 返回increase后的值
-        return self.rdb.zincrby(self.main_key, amount, key)
+        return cast(float, self.rdb.zincrby(self.main_key, amount, key))
 
     def get_count_between_members(self, min_member: str, max_member: str) -> int:
         """
@@ -89,17 +100,31 @@ class SortedSet(BaseStructure):
         desc: bool = False,
     ) -> list:
         return self.rdb.zrange(
-            self.main_key, start_index, stop_index, desc=desc, withscores=with_scores, score_cast_func=score_cast_func
+            self.main_key,
+            start_index,
+            stop_index,
+            desc=desc,
+            withscores=with_scores,
+            score_cast_func=score_cast_func,
         )
 
     def get_member_list_between_members(
-        self, min_member: str, max_member: str, offset: int | None = None, count: int | None = None, desc: bool = False
+        self,
+        min_member: str,
+        max_member: str,
+        offset: int | None = None,
+        count: int | None = None,
+        desc: bool = False,
     ) -> list:
         if not desc:
-            return self.rdb.zrangebylex(self.main_key, min_member, max_member, offset, count)
+            return self.rdb.zrangebylex(
+                self.main_key, min_member, max_member, offset, count
+            )
         else:
             min_member, max_member = max_member, min_member
-            return self.rdb.zrevrangebylex(self.main_key, min_member, max_member, offset, count)
+            return self.rdb.zrevrangebylex(
+                self.main_key, min_member, max_member, offset, count
+            )
 
     def get_member_list_between_scores(
         self,
@@ -113,12 +138,24 @@ class SortedSet(BaseStructure):
     ) -> list:
         if not desc:
             return self.rdb.zrangebyscore(
-                self.main_key, min_score, max_score, offset, count, with_scores, score_cast_func
+                self.main_key,
+                min_score,
+                max_score,
+                offset,
+                count,
+                with_scores,
+                score_cast_func,
             )
         else:
             min_score, max_score = max_score, min_score
             return self.rdb.zrevrangebyscore(
-                self.main_key, min_score, max_score, offset, count, with_scores, score_cast_func
+                self.main_key,
+                min_score,
+                max_score,
+                offset,
+                count,
+                with_scores,
+                score_cast_func,
             )
 
     def get_rank(self, member: str, desc: bool = False) -> int:
@@ -127,7 +164,7 @@ class SortedSet(BaseStructure):
         else:
             func = self.rdb.zrevrank
 
-        return func(self.main_key, member)
+        return cast(int, func(self.main_key, member))
 
     def remove_member(self, member: str) -> int:
         return self.rdb.zrem(self.main_key, member)
@@ -142,4 +179,4 @@ class SortedSet(BaseStructure):
         return self.rdb.zremrangebyrank(self.main_key, min_rank, max_rank)
 
     def get_score(self, key: str) -> Number:
-        return self.rdb.zscore(self.main_key, key)
+        return cast(Number, self.rdb.zscore(self.main_key, key))

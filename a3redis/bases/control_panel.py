@@ -1,5 +1,5 @@
-# -*- coding: utf-8 -*-
-from typing import Mapping
+from collections.abc import Mapping
+
 from a3redis.bases.base_on_connection import BaseOnConnection
 
 

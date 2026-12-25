@@ -1,9 +1,10 @@
-# -*- coding: utf-8 -*-
 import threading
 import time
-from ..base_redis_test_case import BaseRedisTestCase
+from unittest import mock
 
 from a3redis.advances import Publisher, Subscriber
+
+from ..base_redis_test_case import BaseRedisTestCase
 
 
 class PubSubTestCase(BaseRedisTestCase):
@@ -43,7 +44,9 @@ class PubSubTestCase(BaseRedisTestCase):
         class PublisherThread(threading.Thread):
             def __init__(self, index: int):
                 super().__init__()
-                self.publisher = Publisher(channel_name=multi_channel_name + str(index), rdb=tc.rdb)
+                self.publisher = Publisher(
+                    channel_name=multi_channel_name + str(index), rdb=tc.rdb
+                )
 
             def run(self) -> None:
                 time.sleep(2)
@@ -65,3 +68,27 @@ class PubSubTestCase(BaseRedisTestCase):
             publisher_thread = PublisherThread(i)
             publisher_thread.start()
         multi_listener.start()
+
+    def test__on_message__not_implemented(self):
+        subscriber = Subscriber(channel_name="test_channel", rdb=self.rdb)
+        with self.assertRaises(NotImplementedError):
+            subscriber.on_message("test_channel", "test_message")
+
+    def test__run__loop_exit_without_break(self):
+        tc = self
+
+        class NoBreakSubscriber(Subscriber):
+            def on_message(self, channel_name: str, message: str):
+                tc.assertEqual(channel_name, "test_channel")
+                tc.assertEqual(message, "test_message")
+
+        subscriber = NoBreakSubscriber(channel_name="test_channel", rdb=tc.rdb)
+        p = mock.patch.object(
+            subscriber._subscriber,
+            "listen",
+            return_value=iter([{"channel": "test_channel", "data": "test_message"}]),
+        )
+        p.start()
+        self.addCleanup(p.stop)
+
+        subscriber.run()

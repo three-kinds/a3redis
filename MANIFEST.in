@@ -1,3 +1,1 @@
-graft a3redis
-global-exclude __pycache__
-global-exclude *.py[co]
+prune tests

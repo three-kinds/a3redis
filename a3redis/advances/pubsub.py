@@ -1,11 +1,14 @@
-# -*- coding: utf-8 -*-
+from typing import cast
+
 import redis
 
 from a3redis.bases.base_on_connection import BaseOnConnection
 
 
 class Publisher(BaseOnConnection):
-    def __init__(self, channel_name: str, rdb: redis.Redis | None = None):
+    def __init__(
+        self, channel_name: str, rdb: redis.Redis | redis.RedisCluster | None = None
+    ):
         super().__init__(rdb=rdb)
         self._channel_name = channel_name
 
@@ -14,7 +17,9 @@ class Publisher(BaseOnConnection):
 
 
 class Subscriber(BaseOnConnection):
-    def __init__(self, channel_name: str, rdb: redis.Redis | None = None):
+    def __init__(
+        self, channel_name: str, rdb: redis.Redis | redis.RedisCluster | None = None
+    ):
         super().__init__(rdb=rdb)
 
         self._should_break = False
@@ -41,8 +46,8 @@ class Subscriber(BaseOnConnection):
 
     def run(self):
         for message_dict in self._subscriber.listen():
-            channel_name = message_dict.get("channel")
-            message = message_dict.get("data")
+            channel_name = cast(str, message_dict.get("channel"))
+            message = cast(str, message_dict.get("data"))
             self.on_message(channel_name, message)
             if self._should_break:
                 break
