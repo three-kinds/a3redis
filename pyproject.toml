@@ -21,7 +21,7 @@ classifiers = [
 ]
 dynamic = [ "version" ]
 dependencies = [
-    "redis>=8.2.1",
+  "redis>=8.2.1",
 ]
 urls.Homepage = "https://github.com/three-kinds/a3redis"
 urls.Source = "https://github.com/three-kinds/a3redis"

@@ -1,0 +1,199 @@
+name: redis-local
+
+x-redis-image: &redis-image redis:8.2
+
+services:
+  # ================= 1) 单节点 · 无密码 · 6379 =================
+  redis-plain:
+    image: *redis-image
+    container_name: redis-plain
+    network_mode: host
+    restart: unless-stopped
+    command: ["redis-server", "--port", "6379", "--bind", "127.0.0.1",
+              "--protected-mode", "no", "--appendonly", "no"]
+
+  # ================= 2) 单节点 · 密码 standalone · 6380 =================
+  redis-standalone:
+    image: *redis-image
+    container_name: redis-standalone
+    network_mode: host
+    restart: unless-stopped
+    command: ["redis-server", "--port", "6380", "--bind", "127.0.0.1",
+              "--protected-mode", "no", "--appendonly", "no",
+              "--requirepass", "standalone"]
+
+  # ================= 3) Cluster · 密码 cluster · 6381~6383 =================
+  redis-cluster-1:
+    image: *redis-image
+    container_name: redis-cluster-1
+    network_mode: host
+    restart: unless-stopped
+    command: ["redis-server",
+              "--port", "6381",
+              "--bind", "127.0.0.1",
+              "--protected-mode", "no",
+              "--cluster-enabled", "yes",
+              "--cluster-config-file", "nodes.conf",
+              "--cluster-node-timeout", "5000",
+              "--cluster-announce-ip", "127.0.0.1",
+              "--cluster-announce-port", "6381",
+              "--cluster-announce-bus-port", "16381",
+              "--requirepass", "cluster",
+              "--masterauth", "cluster",
+              "--appendonly", "yes",
+              "--dir", "/data"]
+
+  redis-cluster-2:
+    image: *redis-image
+    container_name: redis-cluster-2
+    network_mode: host
+    restart: unless-stopped
+    command: ["redis-server",
+              "--port", "6382",
+              "--bind", "127.0.0.1",
+              "--protected-mode", "no",
+              "--cluster-enabled", "yes",
+              "--cluster-config-file", "nodes.conf",
+              "--cluster-node-timeout", "5000",
+              "--cluster-announce-ip", "127.0.0.1",
+              "--cluster-announce-port", "6382",
+              "--cluster-announce-bus-port", "16382",
+              "--requirepass", "cluster",
+              "--masterauth", "cluster",
+              "--appendonly", "yes",
+              "--dir", "/data"]
+
+  redis-cluster-3:
+    image: *redis-image
+    container_name: redis-cluster-3
+    network_mode: host
+    restart: unless-stopped
+    command: ["redis-server",
+              "--port", "6383",
+              "--bind", "127.0.0.1",
+              "--protected-mode", "no",
+              "--cluster-enabled", "yes",
+              "--cluster-config-file", "nodes.conf",
+              "--cluster-node-timeout", "5000",
+              "--cluster-announce-ip", "127.0.0.1",
+              "--cluster-announce-port", "6383",
+              "--cluster-announce-bus-port", "16383",
+              "--requirepass", "cluster",
+              "--masterauth", "cluster",
+              "--appendonly", "yes",
+              "--dir", "/data"]
+
+  # 一次性容器：等 3 个节点起来后执行 redis-cli --cluster create（幂等，已建好则跳过）
+  redis-cluster-init:
+    image: *redis-image
+    container_name: redis-cluster-init
+    network_mode: host
+    restart: "no"
+    depends_on:
+      - redis-cluster-1
+      - redis-cluster-2
+      - redis-cluster-3
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        set -e
+        for p in 6381 6382 6383; do
+          echo "waiting redis-cluster on $$p ..."
+          until redis-cli -h 127.0.0.1 -p $$p -a cluster --no-auth-warning ping 2>/dev/null | grep -q PONG; do
+            sleep 1
+          done
+        done
+        if redis-cli -h 127.0.0.1 -p 6381 -a cluster --no-auth-warning cluster info \
+             | tr -d '\r' | grep -q '^cluster_state:ok'; then
+          echo "cluster already ok, skip create"
+          exit 0
+        fi
+        redis-cli -a cluster --no-auth-warning --cluster create \
+          127.0.0.1:6381 127.0.0.1:6382 127.0.0.1:6383 \
+          --cluster-replicas 0 --cluster-yes
+
+  # ================= 4) 主从 + 哨兵 · 密码 sentinel =================
+  # 数据节点：6390 master，6391/6392 replica
+  redis-sentinel-master:
+    image: *redis-image
+    container_name: redis-sentinel-master
+    network_mode: host
+    restart: unless-stopped
+    command: ["redis-server", "--port", "6390", "--bind", "127.0.0.1",
+              "--protected-mode", "no", "--appendonly", "yes",
+              "--requirepass", "sentinel", "--masterauth", "sentinel"]
+
+  redis-sentinel-replica1:
+    image: *redis-image
+    container_name: redis-sentinel-replica1
+    network_mode: host
+    restart: unless-stopped
+    command: ["redis-server", "--port", "6391", "--bind", "127.0.0.1",
+              "--protected-mode", "no", "--appendonly", "yes",
+              "--requirepass", "sentinel", "--masterauth", "sentinel",
+              "--replicaof", "127.0.0.1", "6390"]
+
+  redis-sentinel-replica2:
+    image: *redis-image
+    container_name: redis-sentinel-replica2
+    network_mode: host
+    restart: unless-stopped
+    command: ["redis-server", "--port", "6392", "--bind", "127.0.0.1",
+              "--protected-mode", "no", "--appendonly", "yes",
+              "--requirepass", "sentinel", "--masterauth", "sentinel",
+              "--replicaof", "127.0.0.1", "6390"]
+
+  # 哨兵：26379/26380/26381，各自把 seed 配置复制到 /data 后启动（哨兵会重写自己的配置文件）
+  sentinel-1:
+    image: *redis-image
+    container_name: sentinel-1
+    network_mode: host
+    restart: unless-stopped
+    depends_on:
+      - redis-sentinel-master
+      - redis-sentinel-replica1
+      - redis-sentinel-replica2
+    volumes:
+      - ./sentinel.conf:/seed/sentinel.conf:ro
+    command:
+      - sh
+      - -c
+      - |
+        cp -n /seed/sentinel.conf /data/sentinel.conf
+        exec redis-server /data/sentinel.conf --sentinel
+
+  sentinel-2:
+    image: *redis-image
+    container_name: sentinel-2
+    network_mode: host
+    restart: unless-stopped
+    depends_on:
+      - redis-sentinel-master
+      - redis-sentinel-replica1
+      - redis-sentinel-replica2
+    volumes:
+      - ./sentinel.conf:/seed/sentinel.conf:ro
+    command:
+      - sh
+      - -c
+      - |
+        cp -n /seed/sentinel.conf /data/sentinel.conf
+        exec redis-server /data/sentinel.conf --sentinel
+
+  sentinel-3:
+    image: *redis-image
+    container_name: sentinel-3
+    network_mode: host
+    restart: unless-stopped
+    depends_on:
+      - redis-sentinel-master
+      - redis-sentinel-replica1
+      - redis-sentinel-replica2
+    volumes:
+      - ./sentinel.conf:/seed/sentinel.conf:ro
+    command:
+      - sh
+      - -c
+      - |
+        cp -n /seed/sentinel.conf /data/sentinel.conf
+        exec redis-server /data/sentinel.conf --sentinel

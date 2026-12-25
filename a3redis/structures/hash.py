@@ -1,3 +1,5 @@
+from typing import cast
+
 from .base_structure import BaseStructure
 
 
@@ -21,7 +23,7 @@ class Hash(BaseStructure):
         return self.rdb.hkeys(self.main_key)
 
     def get_member_by_key(self, key: str) -> str:
-        return self.rdb.hget(self.main_key, key)
+        return cast(str, self.rdb.hget(self.main_key, key))
 
     def set_member(self, key: str, value: str) -> int:
         # 返回是否是新增

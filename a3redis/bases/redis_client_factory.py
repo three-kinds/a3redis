@@ -1,4 +1,5 @@
 from dataclasses import dataclass, field
+from typing import ClassVar
 
 from redis import ConnectionPool, Redis, RedisCluster, RedisError, Sentinel
 
@@ -19,16 +20,16 @@ class Conf:
 
 
 class RedisClientFactory:
-    _name2conf: dict[str, Conf] = dict()
+    _name2conf: ClassVar[dict[str, Conf]] = {}
 
-    _name2redis: dict[str, Redis] = dict()
-    _name2sentinel: dict[str, Sentinel] = dict()
-    _name2master_redis: dict[str, Redis] = dict()
-    _name2slave_redis: dict[str, Redis] = dict()
-    _name2cluster: dict[str, RedisCluster] = dict()
+    _name2redis: ClassVar[dict[str, Redis]] = {}
+    _name2sentinel: ClassVar[dict[str, Sentinel]] = {}
+    _name2master_redis: ClassVar[dict[str, Redis]] = {}
+    _name2slave_redis: ClassVar[dict[str, Redis]] = {}
+    _name2cluster: ClassVar[dict[str, RedisCluster]] = {}
 
     @classmethod
-    def is_valid_rdb(cls, rdb: Redis) -> bool:
+    def is_valid_rdb(cls, rdb: Redis | RedisCluster) -> bool:
         try:
             rdb.ping()
             return True

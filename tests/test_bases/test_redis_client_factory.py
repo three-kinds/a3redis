@@ -2,6 +2,7 @@ import random
 from unittest import mock
 
 import redis
+from redis.exceptions import ReadOnlyError
 
 from a3redis.bases import RedisClientFactory, RedisMode
 from tests.base_redis_test_case import BaseRedisTestCase
@@ -17,7 +18,7 @@ class T(BaseRedisTestCase):
 
         slave_rdb = RedisClientFactory.get_rdb(RedisMode.Sentinel, readonly=True)
         self.assertEqual(slave_rdb.get("key"), value)
-        with self.assertRaises(redis.exceptions.ReadOnlyError):
+        with self.assertRaises(ReadOnlyError):
             slave_rdb.set(key, value)
 
     def test__sentinel__flush(self):

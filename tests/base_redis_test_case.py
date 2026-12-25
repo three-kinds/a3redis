@@ -10,8 +10,8 @@ ALL_CONF = {
     RedisMode.Standalone: {
         "mode": RedisMode.Standalone,
         "init": {
-            "host": "standalone-redis-master",
-            "port": 6379,
+            "host": "127.0.0.1",
+            "port": 6380,
             "db": 0,
             "password": RedisMode.Standalone,
             "decode_responses": True,
@@ -21,9 +21,9 @@ ALL_CONF = {
         "mode": RedisMode.Sentinel,
         "init": {
             "sentinels": [
-                ("sentinel-redis-node-0.sentinel-redis-headless", 26379),
-                ("sentinel-redis-node-1.sentinel-redis-headless", 26379),
-                ("sentinel-redis-node-2.sentinel-redis-headless", 26379),
+                ("127.0.0.1", 26379),
+                ("127.0.0.1", 26380),
+                ("127.0.0.1", 26381),
             ],
             "sentinel_kwargs": {"password": RedisMode.Sentinel},
             "password": RedisMode.Sentinel,
@@ -35,8 +35,8 @@ ALL_CONF = {
     RedisMode.Cluster: {
         "mode": RedisMode.Cluster,
         "init": {
-            "host": "cluster-redis-cluster",
-            "port": 6379,
+            "host": "127.0.0.1",
+            "port": 6381,
             "password": RedisMode.Cluster,
             "decode_responses": True,
         },

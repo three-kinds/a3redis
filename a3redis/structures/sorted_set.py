@@ -1,5 +1,6 @@
 from collections.abc import Callable
 from numbers import Number
+from typing import cast
 
 from .base_structure import BaseStructure
 
@@ -9,7 +10,7 @@ class SortedSet(BaseStructure):
     def add(
         self,
         key: str,
-        score: Number | str,
+        score: float | str,
         only_add: bool = False,
         only_update: bool = False,
         change_return: bool = False,
@@ -22,7 +23,7 @@ class SortedSet(BaseStructure):
         only_add: bool = False,
         only_update: bool = False,
         change_return: bool = False,
-    ):
+    ) -> int:
         """
         Args:
             mapping: key, store的列表
@@ -33,8 +34,11 @@ class SortedSet(BaseStructure):
             见 change_return
 
         """
-        return self.rdb.zadd(
-            self.main_key, mapping, nx=only_add, xx=only_update, ch=change_return
+        return cast(
+            int,
+            self.rdb.zadd(
+                self.main_key, mapping, nx=only_add, xx=only_update, ch=change_return
+            ),
         )
 
     def get_length(self) -> int:
@@ -73,7 +77,7 @@ class SortedSet(BaseStructure):
 
     def increase_member(self, key: str, amount: float = 1) -> float:
         # 返回increase后的值
-        return self.rdb.zincrby(self.main_key, amount, key)
+        return cast(float, self.rdb.zincrby(self.main_key, amount, key))
 
     def get_count_between_members(self, min_member: str, max_member: str) -> int:
         """
@@ -160,7 +164,7 @@ class SortedSet(BaseStructure):
         else:
             func = self.rdb.zrevrank
 
-        return func(self.main_key, member)
+        return cast(int, func(self.main_key, member))
 
     def remove_member(self, member: str) -> int:
         return self.rdb.zrem(self.main_key, member)
@@ -175,4 +179,4 @@ class SortedSet(BaseStructure):
         return self.rdb.zremrangebyrank(self.main_key, min_rank, max_rank)
 
     def get_score(self, key: str) -> Number:
-        return self.rdb.zscore(self.main_key, key)
+        return cast(Number, self.rdb.zscore(self.main_key, key))

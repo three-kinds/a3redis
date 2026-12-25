@@ -1,3 +1,4 @@
+from typing import cast
 
 from .base_structure import BaseStructure
 
@@ -11,7 +12,7 @@ class Set(BaseStructure):
             return self.rdb.sadd(self.main_key, member)
 
     def pop(self) -> str:
-        return self.rdb.spop(self.main_key)
+        return cast(str, self.rdb.spop(self.main_key))
 
     def remove_member(self, member: str | list) -> int:
         # 返回删除的个数
@@ -27,7 +28,7 @@ class Set(BaseStructure):
         return self.rdb.smembers(self.main_key)
 
     def is_member(self, member: str) -> bool:
-        return self.rdb.sismember(self.main_key, member)
+        return bool(self.rdb.sismember(self.main_key, member))
 
     def move_to(self, another_set_main_key: str, member: str) -> bool:
         return self.rdb.smove(self.main_key, another_set_main_key, member)
