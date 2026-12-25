@@ -1,5 +1,5 @@
-# -*- coding: utf-8 -*-
 from a3redis.structures import Hash
+
 from ..base_redis_test_case import BaseRedisTestCase
 
 
@@ -12,7 +12,9 @@ class HashTestCase(BaseRedisTestCase):
 
         self.assertEqual(a_hash.get_length(), 4)
         self.assertEqual(a_hash.get_all_keys(), ["a", "b", "c", "d"])
-        self.assertEqual(a_hash.get_all_members(), {"a": "1", "b": "2", "c": "3", "d": "4"})
+        self.assertEqual(
+            a_hash.get_all_members(), {"a": "1", "b": "2", "c": "3", "d": "4"}
+        )
 
         self.assertEqual(a_hash["a"], "1")
         self.assertEqual(a_hash.get_member_by_key("b"), "2")

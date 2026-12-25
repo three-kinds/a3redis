@@ -1,9 +1,9 @@
-# -*- coding: utf-8 -*-
 import threading
 import time
-from ..base_redis_test_case import BaseRedisTestCase
 
 from a3redis.advances import Publisher, Subscriber
+
+from ..base_redis_test_case import BaseRedisTestCase
 
 
 class PubSubTestCase(BaseRedisTestCase):
@@ -43,7 +43,9 @@ class PubSubTestCase(BaseRedisTestCase):
         class PublisherThread(threading.Thread):
             def __init__(self, index: int):
                 super().__init__()
-                self.publisher = Publisher(channel_name=multi_channel_name + str(index), rdb=tc.rdb)
+                self.publisher = Publisher(
+                    channel_name=multi_channel_name + str(index), rdb=tc.rdb
+                )
 
             def run(self) -> None:
                 time.sleep(2)

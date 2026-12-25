@@ -1,5 +1,3 @@
-# -*- coding: utf-8 -*-
-from typing import Union
 import redis
 
 from a3redis.bases.base_on_connection import BaseOnConnection
@@ -13,5 +11,5 @@ class Script(BaseOnConnection):
         self._lua_content = lua_content
         self._script = self.rdb.register_script(self._lua_content)
 
-    def execute(self, key_list: list, value_list: list) -> Union[str, int, list]:
+    def execute(self, key_list: list, value_list: list) -> str | int | list:
         return self._script(key_list, value_list)

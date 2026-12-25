@@ -30,8 +30,8 @@ CONF = {
             "port": 6379,
             "db": 0,
             "password": "standalone",
-            "decode_responses": True
-        }
+            "decode_responses": True,
+        },
     },
     "sentinel": {
         "mode": "sentinel",
@@ -39,18 +39,14 @@ CONF = {
             "sentinels": [
                 ["sentinel-redis-node-0.sentinel-redis-headless", 26379],
                 ["sentinel-redis-node-1.sentinel-redis-headless", 26379],
-                ["sentinel-redis-node-2.sentinel-redis-headless", 26379]
+                ["sentinel-redis-node-2.sentinel-redis-headless", 26379],
             ],
-            "sentinel_kwargs": {
-                "password": "sentinel"
-            },
+            "sentinel_kwargs": {"password": "sentinel"},
             "password": "sentinel",
             "db": 1,
-            "decode_responses": True
+            "decode_responses": True,
         },
-        "runtime": {
-            "service_name": "my-master"
-        }
+        "runtime": {"service_name": "my-master"},
     },
     "cluster": {
         "mode": "cluster",
@@ -58,9 +54,9 @@ CONF = {
             "host": "cluster-redis-cluster",
             "port": 6379,
             "password": "cluster",
-            "decode_responses": True
-        }
-    }
+            "decode_responses": True,
+        },
+    },
 }
 
 
@@ -69,8 +65,8 @@ from a3redis.structures import Hash
 
 
 class User(Hash):
-    main_key = 'user:{id}'
-    _hkey_username = 'username'
+    main_key = "user:{id}"
+    _hkey_username = "username"
 
     def get_username(self) -> str:
         return self.get_member_by_key(self._hkey_username)
@@ -79,18 +75,17 @@ class User(Hash):
         self.set_member(self._hkey_username, username)
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     RedisClientFactory.init_redis_clients(conf=CONF)
 
     localhost_anonymous_rdb = None
     standalone_rdb = RedisClientFactory.get_rdb(RedisMode.Standalone)
     sentinel_rdb = RedisClientFactory.get_rdb(RedisMode.Sentinel)
     cluster_rdb = RedisClientFactory.get_rdb(RedisMode.Cluster)
-    
+
     for rdb in [localhost_anonymous_rdb, standalone_rdb, sentinel_rdb, cluster_rdb]:
         user = User(id="123", rdb=rdb)
         user.set_username("tom")
         user.get_username()
         user.delete()
-
 ```

@@ -1,11 +1,9 @@
-# -*- coding: utf-8 -*-
-from typing import Union
 
 from .base_structure import BaseStructure
 
 
 class Set(BaseStructure):
-    def add_member(self, member: Union[str, list]) -> int:
+    def add_member(self, member: str | list) -> int:
         # 返回成功add的个数
         if isinstance(member, list):
             return self.rdb.sadd(self.main_key, *member)
@@ -15,7 +13,7 @@ class Set(BaseStructure):
     def pop(self) -> str:
         return self.rdb.spop(self.main_key)
 
-    def remove_member(self, member: Union[str, list]) -> int:
+    def remove_member(self, member: str | list) -> int:
         # 返回删除的个数
         if isinstance(member, list):
             return self.rdb.srem(self.main_key, *member)

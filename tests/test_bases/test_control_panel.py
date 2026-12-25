@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 from a3redis.bases import ControlPanel
 from tests.base_redis_test_case import BaseRedisTestCase
 

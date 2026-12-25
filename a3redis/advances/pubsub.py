@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 import redis
 
 from a3redis.bases.base_on_connection import BaseOnConnection

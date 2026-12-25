@@ -1,6 +1,7 @@
-# -*- coding: utf-8 -*-
 import unittest
+
 import redis
+
 from a3redis.bases import RedisClientFactory, RedisMode
 from a3redis.bases.redis_client_factory import DEFAULT_NAME
 

@@ -1,7 +1,7 @@
-# -*- coding: utf-8 -*-
 import time
 
 from a3redis.structures import String
+
 from ..base_redis_test_case import BaseRedisTestCase
 
 
@@ -43,7 +43,9 @@ class StringTestCase(BaseRedisTestCase):
         self.assertEqual(redis_string.get(), value)
 
     def test__main_key_format__success(self):
-        redis_string = String(main_key="string:{key_name}", rdb=self.rdb, key_name="test")
+        redis_string = String(
+            main_key="string:{key_name}", rdb=self.rdb, key_name="test"
+        )
         redis_string.increase()
 
         self.assertTrue(redis_string.exists())

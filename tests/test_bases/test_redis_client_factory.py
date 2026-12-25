@@ -1,7 +1,8 @@
-# -*- coding: utf-8 -*-
-import redis
 import random
 from unittest import mock
+
+import redis
+
 from a3redis.bases import RedisClientFactory, RedisMode
 from tests.base_redis_test_case import BaseRedisTestCase
 
@@ -45,7 +46,9 @@ class T(BaseRedisTestCase):
     def test__is_valid_rdb(self):
         self.assertTrue(RedisClientFactory.is_valid_rdb(self.rdb))
 
-        p = mock.patch.object(redis.Redis, "ping", mock.Mock(side_effect=redis.RedisError("Mock Error")))
+        p = mock.patch.object(
+            redis.Redis, "ping", mock.Mock(side_effect=redis.RedisError("Mock Error"))
+        )
         p.start()
         self.addCleanup(p.stop)
 

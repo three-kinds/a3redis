@@ -1,5 +1,3 @@
-# -*- coding: utf-8 -*-
-from typing import Union
 
 from .base_structure import BaseStructure
 
@@ -14,7 +12,7 @@ class List(BaseStructure):
     def get_member_by_index(self, index: int) -> str:
         return self.rdb.lindex(self.main_key, index)
 
-    def right_push(self, data: Union[str, list], need_exists: bool = False) -> int:
+    def right_push(self, data: str | list, need_exists: bool = False) -> int:
         if need_exists:
             func = self.rdb.rpushx
         else:
@@ -25,7 +23,7 @@ class List(BaseStructure):
         else:
             return func(self.main_key, data)
 
-    def left_push(self, data: Union[str, list], need_exists: bool = False) -> int:
+    def left_push(self, data: str | list, need_exists: bool = False) -> int:
         if need_exists:
             func = self.rdb.lpushx
         else:
@@ -70,5 +68,9 @@ class List(BaseStructure):
     def right_pop_left_push(self, another_list_main_key: str) -> str:
         return self.rdb.rpoplpush(self.main_key, another_list_main_key)
 
-    def block_right_pop_left_push(self, another_list_main_key: str, timeout_seconds: int = 0) -> str:
-        return self.rdb.brpoplpush(self.main_key, another_list_main_key, timeout_seconds)
+    def block_right_pop_left_push(
+        self, another_list_main_key: str, timeout_seconds: int = 0
+    ) -> str:
+        return self.rdb.brpoplpush(
+            self.main_key, another_list_main_key, timeout_seconds
+        )

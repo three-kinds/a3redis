@@ -1,5 +1,3 @@
-# -*- coding: utf-8 -*-
-from typing import Union
 from .base_structure import BaseStructure
 
 
@@ -38,7 +36,7 @@ class Hash(BaseStructure):
     def exists_member(self, key: str) -> bool:
         return self.rdb.hexists(self.main_key, key)
 
-    def delete_by_key(self, key: Union[str, list]) -> int:
+    def delete_by_key(self, key: str | list) -> int:
         if isinstance(key, list):
             return self.rdb.hdel(self.main_key, *key)
         else:
